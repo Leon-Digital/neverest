@@ -79,6 +79,7 @@ fn rebuild_collection(
         run_verb(store, &mut remote, rekey).with_context(|| format!("Rebuild {collection}"));
     ctx.noted.truncated.extend(remote.take_truncated());
     ctx.noted.errored.extend(remote.take_errored());
+    ctx.noted.note_out_of_scope(remote.take_out_of_scope());
     rebuilt
 }
 
