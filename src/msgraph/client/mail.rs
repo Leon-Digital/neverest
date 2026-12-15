@@ -59,7 +59,7 @@ use super::{
     message_meta, message_size,
 };
 use crate::{
-    client::{EnumEntry, Enumeration, Held, Listed, floor_of},
+    client::{EnumEntry, Enumeration, Held, Listed, OutOfScopeCountability, floor_of},
     flag::{Flag, IanaFlag},
 };
 
@@ -441,6 +441,11 @@ fn band_page(
         listing.enumerated = Some(folder_ids(wire, mailbox, &mut listing.bytes)?);
     }
     listing.narrowed = true;
+    listing.out_of_scope_countability = if band_filter(scope).is_some() {
+        OutOfScopeCountability::NotCountable
+    } else {
+        OutOfScopeCountability::Countable
+    };
 
     Ok(Listed::Page(listing.page(
         true,
@@ -872,6 +877,7 @@ struct Listing {
     bytes: u64,
     narrowed: bool,
     enumerated: Option<Vec<String>>,
+    out_of_scope_countability: OutOfScopeCountability,
 }
 
 impl Listing {
@@ -944,6 +950,7 @@ impl Listing {
             checkpoint,
             bytes: self.bytes,
             narrowed: self.narrowed,
+            out_of_scope_countability: self.out_of_scope_countability,
             enumerated: self.enumerated,
             truncated: false,
             errored: Vec::new(),
