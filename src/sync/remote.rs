@@ -204,8 +204,9 @@ impl BoundMeta {
 /// Drops the members of a page whose `Date` lies outside `scope` (pimdir
 /// SYNC §5), a member with no usable date being in every scope.
 ///
-/// A connector narrows by the provider's reception date to a superset at
-/// most, so the `Date` decides.
+/// A connector may narrow its listing with a provider-side date filter. The
+/// local `Date` check remains authoritative for returned items; whether a
+/// complete count can be reported is carried separately by the enumeration.
 pub(crate) fn keep_in_scope(
     items: &mut Vec<PimdirRemoteItem>,
     scope: &PimdirScope,
@@ -2057,8 +2058,9 @@ mod scope_tests {
             dated("garbled", Some("sometime last week")),
         ];
 
-        keep_in_scope(&mut items, &PimdirScope::since("2026-10-01T00:00:00Z"));
+        let dropped = keep_in_scope(&mut items, &PimdirScope::since("2026-10-01T00:00:00Z"));
 
+        assert_eq!(dropped, [String::from("old")]);
         assert_eq!(
             handles(&items),
             ["edge", "recent", "future", "undated", "garbled"],
@@ -2078,8 +2080,9 @@ mod scope_tests {
             until: Some(String::from("2026-10-01T00:00:00Z")),
         };
 
-        keep_in_scope(&mut items, &band);
+        let dropped = keep_in_scope(&mut items, &band);
 
+        assert_eq!(dropped, [String::from("covered")]);
         assert_eq!(handles(&items), ["older"]);
     }
 
@@ -2101,10 +2104,11 @@ mod scope_tests {
             meta: bound.meta(),
         }];
 
-        keep_in_scope(&mut items, &PimdirScope::unbounded());
+        assert!(keep_in_scope(&mut items, &PimdirScope::unbounded()).is_empty());
         assert_eq!(items.len(), 1, "an unbounded scope keeps everything");
 
-        keep_in_scope(&mut items, &PimdirScope::since("2026-10-01T00:00:00Z"));
+        let dropped = keep_in_scope(&mut items, &PimdirScope::since("2026-10-01T00:00:00Z"));
+        assert_eq!(dropped, [String::from("7")]);
         assert!(items.is_empty());
     }
 }
