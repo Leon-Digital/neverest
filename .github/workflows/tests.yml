@@ -1,5 +1,7 @@
 name: Tests
 
+run-name: Fork CI / tests / ${{ github.ref_name }}
+
 on:
   push:
   pull_request:
