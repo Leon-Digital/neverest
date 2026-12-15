@@ -28,8 +28,13 @@ jobs:
         with:
           extra_nix_config: experimental-features = nix-command flakes
 
-      - name: Cache Rust build artifacts
-        uses: Swatinem/rust-cache@v2
+      - name: Cache Cargo downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: ${{ runner.os }}-nix-audit-${{ hashFiles('Cargo.lock', 'flake.lock') }}
 
       - name: Run cargo-deny
         run: nix develop --no-write-lock-file -c cargo-deny check
