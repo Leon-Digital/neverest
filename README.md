@@ -181,7 +181,9 @@ arrival-time filter to reduce requests, but Neverest applies the `Date` scope to
 the messages it receives. The JSON sync report's `outOfScope` field counts
 returned messages excluded by that local check when the provider's listing is
 broad enough. A `count: null` means the provider filtered by `Date` first, so the
-full number cannot be known. Debug logs identify each locally skipped handle.
+full number cannot be known. When a collection is revisited during convergence,
+the count is the greatest number observed in one pass, not a sum across passes.
+Debug logs identify each locally skipped handle.
 
 ## Usage
 
