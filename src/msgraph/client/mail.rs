@@ -2575,7 +2575,7 @@ mod tests {
     #[test]
     fn a_band_round_is_not_countable_but_its_arrival_head_is() {
         let handles = HashSet::new();
-        let held = Held {
+        let held = || Held {
             handles: &handles,
             checkpoint: None,
             coverage: None,
@@ -2591,7 +2591,7 @@ mod tests {
             scope: PimdirScope::since("2026-06-01T00:00:00Z"),
         };
         let Listed::Page(page) =
-            enumerate(&mut wire, &mut folder, "INBOX", &band, held).unwrap()
+            enumerate(&mut wire, &mut folder, "INBOX", &band, held()).unwrap()
         else {
             panic!("a band round returns a page");
         };
@@ -2607,7 +2607,7 @@ mod tests {
             scope: PimdirScope::since("2026-10-01T00:00:00Z"),
         };
         let Listed::Page(page) =
-            enumerate(&mut wire, &mut folder, "INBOX", &head, held).unwrap()
+            enumerate(&mut wire, &mut folder, "INBOX", &head, held()).unwrap()
         else {
             panic!("a band head returns a page");
         };
