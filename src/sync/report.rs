@@ -668,8 +668,9 @@ pub struct OutOfScopeMembers {
     pub side: String,
     /// The collection, as the side names it.
     pub collection: String,
-    /// How many returned members the local `Date` check excluded; `None`
-    /// when a provider-side `Date` filter made the full count unknowable.
+    /// The greatest number of returned members the local `Date` check
+    /// excluded in any pass; `None` when a provider-side `Date` filter made
+    /// the full count unknowable.
     pub count: Option<usize>,
 }
 
