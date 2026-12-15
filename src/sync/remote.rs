@@ -415,6 +415,7 @@ impl<'a> PimRemote<'a> {
             capped: false,
             truncated: BTreeSet::new(),
             errored: BTreeMap::new(),
+            out_of_scope: BTreeMap::new(),
         }
     }
 
